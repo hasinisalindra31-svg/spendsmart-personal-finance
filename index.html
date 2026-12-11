@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendSmart — Personal Expense Tracker</title>
+    <meta
+      name="description"
+      content="A clean, responsive Personal Expense Tracker dashboard built with HTML, CSS, Vanilla JavaScript, and browser localStorage."
+    />
+    <meta property="og:title" content="SpendSmart — Personal Expense Tracker" />
+    <meta
+      property="og:description"
+      content="Track income, expenses, category breakdowns, and monthly spending trends with SpendSmart."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Plus Jakarta Sans (UI) & JetBrains Mono (Financial Figures) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Sidebar">
+        <div class="sidebar-header">
+          <a href="#overview" class="brand-wordmark">
+            <svg
+              class="brand-icon"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" stroke-width="2" />
+              <path d="M2 10H22" stroke="currentColor" stroke-width="2" />
+              <path d="M15 15H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>SpendSmart</span>
+          </a>
+          <button
+            type="button"
+            id="closeSidebarBtn"
+            class="icon-btn mobile-only"
+            aria-label="Close navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M18 6L6 18M6 6L18 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard sections">
+          <button type="button" class="nav-link active" data-nav="overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" class="nav-link" data-nav="add-transaction">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Add Entry</span>
+          </button>
+
+          <button type="button" class="nav-link" data-nav="analytics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 20H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <rect x="6" y="11" width="3" height="6" rx="1" stroke="currentColor" stroke-width="1.8" />
+              <rect x="11" y="7" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.8" />
+              <rect x="16" y="4" width="3" height="13" rx="1" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>Monthly Chart</span>
+          </button>
+
+          <button type="button" class="nav-link" data-nav="transactions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 6H20M8 12H20M8 18H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="4" cy="6" r="1" fill="currentColor" />
+              <circle cx="4" cy="12" r="1" fill="currentColor" />
+              <circle cx="4" cy="18" r="1" fill="currentColor" />
+            </svg>
+            <span>Transactions</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="sidebar-section-label">Data Controls</p>
+          <div class="sidebar-actions">
+            <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-full">
+              Reset Demo Data
+            </button>
+            <button type="button" id="clearAllBtn" class="btn btn-danger-outline btn-full">
+              Clear All Data
+            </button>
+          </div>
+          <p class="storage-note">Saved automatically in browser storage.</p>
+        </div>
+      </aside>
+
+      <!-- Main Content Viewport -->
+      <div class="main-wrapper">
+        <!-- Top Header Bar -->
+        <header class="top-bar">
+          <div class="top-bar-left">
+            <button
+              type="button"
+              id="openSidebarBtn"
+              class="icon-btn mobile-only"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 6H20M4 12H20M4 18H20"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <h1 class="page-title">Personal Finance Dashboard</h1>
+          </div>
+
+          <div class="top-bar-actions">
+            <button type="button" id="quickAddBtn" class="btn btn-primary">
+              + New Transaction
+            </button>
+          </div>
+        </header>
+
+        <!-- Non-blocking Inline Confirmation / Toast Banner -->
+        <div id="confirmBanner" class="confirm-banner" role="alert" hidden>
+          <span id="confirmMessage">Clear all saved transactions? This removes all entries from localStorage.</span>
+          <div class="confirm-banner-actions">
+            <button type="button" id="confirmClearBtn" class="btn btn-danger btn-sm">
+              Yes, Clear All
+            </button>
+            <button type="button" id="cancelClearBtn" class="btn btn-secondary btn-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <main class="dashboard-content" id="overview">
+          <!-- Summary KPI Cards -->
+          <section class="kpi-grid" aria-label="Financial Summary">
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Income</span>
+                <span class="kpi-meta" id="incomeCountMeta">0 entries</span>
+              </div>
+              <p class="kpi-value kpi-income tabular-nums" id="totalIncome">$0.00</p>
+              <p class="kpi-subtext">All recorded earnings</p>
+            </article>
+
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Expenses</span>
+                <span class="kpi-meta" id="expenseCountMeta">0 entries</span>
+              </div>
+              <p class="kpi-value kpi-expense tabular-nums" id="totalExpenses">$0.00</p>
+              <p class="kpi-subtext">All recorded spending</p>
+            </article>
+
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Net Balance</span>
+                <span class="kpi-meta" id="balanceStatusMeta">Even</span>
+              </div>
+              <p class="kpi-value tabular-nums" id="netBalance">$0.00</p>
+              <p class="kpi-subtext" id="savingsRateText">Income minus expenses</p>
+            </article>
+          </section>
+
+          <!-- Two-Column Workspace: Transaction Form + Monthly Expense Chart -->
+          <section class="workspace-grid">
+            <!-- Add Transaction Form Card -->
+            <article class="surface-card form-card" id="add-transaction">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Transaction</h2>
+                  <p class="card-subtitle">Record a new income or expense entry</p>
+                </div>
+              </div>
+
+              <form id="transactionForm" class="transaction-form" novalidate>
+                <!-- Type Segmented Control -->
+                <div class="form-group">
+                  <span class="form-label" id="typeGroupLabel">Transaction Type</span>
+                  <div class="segmented-control" role="group" aria-labelledby="typeGroupLabel">
+                    <button
+                      type="button"
+                      class="segment-btn active"
+                      data-type="expense"
+                      id="typeExpenseBtn"
+                      aria-pressed="true"
+                    >
+                      Expense
+                    </button>
+                    <button
+                      type="button"
+                      class="segment-btn"
+                      data-type="income"
+                      id="typeIncomeBtn"
+                      aria-pressed="false"
+                    >
+                      Income
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Amount & Date Row -->
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="amountInput" class="form-label">Amount ($)</label>
+                    <input
+                      type="number"
+                      id="amountInput"
+                      name="amount"
+                      class="form-input tabular-nums"
+                      placeholder="0.00"
+                      step="0.01"
+                      min="0.01"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="dateInput" class="form-label">Date</label>
+                    <input
+                      type="date"
+                      id="dateInput"
+                      name="date"
+                      class="form-input tabular-nums"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <!-- Category Select -->
+                <div class="form-group">
+                  <label for="categoryInput" class="form-label">Category</label>
+                  <select id="categoryInput" name="category" class="form-select" required>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <!-- Description Input -->
+                <div class="form-group">
+                  <label for="descriptionInput" class="form-label">Description</label>
+                  <input
+                    type="text"
+                    id="descriptionInput"
+                    name="description"
+                    class="form-input"
+                    placeholder="e.g., Campus groceries or Internship stipend"
+                    maxlength="80"
+                    required
+                  />
+                </div>
+
+                <!-- Form Error Feedback -->
+                <p id="formError" class="form-error" role="status" hidden></p>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                  Add Transaction
+                </button>
+              </form>
+            </article>
+
+            <!-- Monthly Expense Chart Card -->
+            <article class="surface-card chart-card" id="analytics">
+              <div class="card-header chart-header">
+                <div>
+                  <h2 class="card-title">Monthly Expenses</h2>
+                  <p class="card-subtitle" id="chartSubtitle">
+                    Spending totals across recent months
+                  </p>
+                </div>
+                <div class="chart-stat-summary" id="chartHighlightStat">
+                  Peak month: —
+                </div>
+              </div>
+
+              <div class="chart-container" id="chartContainer">
+                <canvas
+                  id="expenseChart"
+                  aria-label="Bar chart showing monthly expense totals"
+                  role="img"
+                ></canvas>
+                <div id="chartTooltip" class="chart-tooltip" hidden></div>
+                <div id="chartEmptyState" class="chart-empty" hidden>
+                  <p class="empty-title">No expense data to chart yet</p>
+                  <p class="empty-desc">
+                    Add an expense transaction or reset demo data to visualize monthly trends.
+                  </p>
+                </div>
+              </div>
+
+              <div class="chart-insights">
+                <div class="insight-item">
+                  <span class="insight-label">Top Expense Category</span>
+                  <span class="insight-value" id="topCategoryValue">—</span>
+                </div>
+                <div class="insight-divider" aria-hidden="true"></div>
+                <div class="insight-item">
+                  <span class="insight-label">Avg. Monthly Spend</span>
+                  <span class="insight-value tabular-nums" id="avgMonthlySpend">$0.00</span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Transactions Table Section -->
+          <section class="surface-card table-card" id="transactions" aria-label="Transaction History">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Transaction History</h2>
+                <p class="card-subtitle" id="tableCountMeta">Showing 0 transactions</p>
+              </div>
+
+              <div class="table-controls">
+                <div class="search-field">
+                  <label for="searchInput" class="sr-only">Search transactions</label>
+                  <input
+                    type="search"
+                    id="searchInput"
+                    class="form-input search-input"
+                    placeholder="Search description..."
+                  />
+                </div>
+
+                <div class="filter-field">
+                  <label for="categoryFilter" class="sr-only">Filter by category</label>
+                  <select id="categoryFilter" class="form-select filter-select">
+                    <option value="All">All Categories</option>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Category Filter Tabs -->
+            <div class="category-filter-bar" id="categoryFilterBar" role="group" aria-label="Quick category filter">
+              <button type="button" class="filter-tab active" data-category="All">All</button>
+              <button type="button" class="filter-tab" data-category="Food">Food</button>
+              <button type="button" class="filter-tab" data-category="Travel">Travel</button>
+              <button type="button" class="filter-tab" data-category="Shopping">Shopping</button>
+              <button type="button" class="filter-tab" data-category="Education">Education</button>
+              <button type="button" class="filter-tab" data-category="Bills">Bills</button>
+              <button type="button" class="filter-tab" data-category="Salary">Salary</button>
+              <button type="button" class="filter-tab" data-category="Other">Other</button>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="table-responsive">
+              <table class="transactions-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-right">Amount</th>
+                    <th scope="col" class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Table Empty State -->
+            <div id="tableEmptyState" class="table-empty" hidden>
+              <p class="empty-title" id="emptyStateTitle">No transactions recorded yet</p>
+              <p class="empty-desc" id="emptyStateDesc">
+                Use the form above to add your first income or expense, or load the demo dataset.
+              </p>
+              <div class="empty-actions">
+                <button type="button" id="emptyResetDemoBtn" class="btn btn-secondary">
+                  Load Sample Data
+                </button>
+                <button type="button" id="emptyClearFilterBtn" class="btn btn-secondary" hidden>
+                  Show All Categories
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Subtle Status Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
